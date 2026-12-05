@@ -5,6 +5,13 @@
 	--ca-scrim-blur: none;
 }
 
+/* Minecraft preview (MiniMessage): Monocraft, SIL OFL 1.1, a pixel font with accents. See static/fonts/OFL.txt. */
+@font-face {
+	font-family: 'Monocraft';
+	src: url('/fonts/Monocraft.ttf') format('truetype');
+	font-display: swap;
+}
+
 /* Keys, codes and metadata use the mono face, like the LowBloat site. */
 .lx-mono {
 	font-family: var(--ca-font-mono);

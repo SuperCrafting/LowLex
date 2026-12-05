@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { TextArea, Button, Row, Stack, StatusChip, Chip, IconButton, Tooltip, Spinner, toast } from '@codeatlasdev/ui';
 	import { focusTextField } from '@codeatlasdev/ui/actions';
-	import { Sparkles, Check, X, CornerDownLeft } from '@lucide/svelte';
+	import { Sparkles, Check, X, CornerDownLeft, Eye, EyeOff } from '@lucide/svelte';
 	import { api, type Key, type Provider, type Suggestion, type Translation } from '#lib/api.ts';
 	import { useProject } from '#lib/project.svelte.ts';
 	import { langName } from '#lib/session.svelte.ts';
 	import { t, relativeTime } from '#lib/i18n.svelte.ts';
 	import { stateStatus, originLabel } from '#lib/states.ts';
+	import MinecraftPreview from './MinecraftPreview.svelte';
 
 	let {
 		key,
@@ -30,6 +31,7 @@
 	let text = $state('');
 	let saving = $state(false);
 	let suggesting = $state(false);
+	let preview = $state(false);
 	let suggestions = $state<Suggestion[]>([]);
 	let ref = $state<HTMLTextAreaElement | null>(null);
 
@@ -115,6 +117,10 @@
 		/>
 	</div>
 
+	{#if preview}
+		<MinecraftPreview {text} />
+	{/if}
+
 	{#if suggestions.length}
 		<ul class="suggestions" aria-label={t('editor.suggestions')}>
 			{#each suggestions as s (s.provider_id)}
@@ -145,8 +151,12 @@
 		<span class="meta">
 			{#if tr}{t('editor.updated', { when: relativeTime(tr.updated_at), who: tr.updated_by || '—' })}{/if}
 		</span>
-		{#if !locked}
-			<Row gap={6} align="center" wrap>
+		<Row gap={6} align="center" wrap>
+			<Button variant="ghost" size="sm" aria-pressed={preview} onclick={() => (preview = !preview)}>
+				{#snippet leading()}{#if preview}<EyeOff size={14} />{:else}<Eye size={14} />{/if}{/snippet}
+				{preview ? t('editor.previewHide') : t('editor.preview')}
+			</Button>
+			{#if !locked}
 				{#if !isBase && providers.length}
 					<Button variant="ghost" size="sm" loading={suggesting} onclick={suggest} disabled={!key.translations[project.base]?.text}>
 						{#snippet leading()}<Sparkles size={14} />{/snippet}
@@ -170,8 +180,8 @@
 					<Button variant="ghost" size="sm" onclick={() => (text = tr?.text ?? '')}>{t('common.discard')}</Button>
 					<Button variant="filled" size="sm" loading={saving} onclick={() => save()}>{t('common.save')}</Button>
 				{/if}
-			</Row>
-		{/if}
+			{/if}
+		</Row>
 	</Row>
 	{#if suggesting}<span class="sr"><Spinner size={14} label={t('editor.suggesting')} /></span>{/if}
 </section>
